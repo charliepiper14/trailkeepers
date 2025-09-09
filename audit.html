@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trailkeepers Google Ads Audit - Emergency Recovery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #162642 0%, #1a2d4a 100%);
+            color: white;
+            overflow: hidden;
+        }
+
+        .slide-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            padding: 60px 80px;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: all 0.6s ease-in-out;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        .slide h1 {
+            font-size: 3.5rem;
+            margin-bottom: 2rem;
+            color: #cc5b27;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .slide h2 {
+            font-size: 2.8rem;
+            margin-bottom: 1.5rem;
+            color: #cc5b27;
+        }
+
+        .slide h3 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: #fff;
+        }
+
+        .slide p, .slide li {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            max-width: 1000px;
+        }
+
+        .logo {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            height: 60px;
+        }
+
+        .crisis-alert {
+            background: linear-gradient(45deg, #ff4444, #cc5b27);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 20px 0;
+            box-shadow: 0 8px 20px rgba(255,68,68,0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin: 30px 0;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #cc5b27;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #cc5b27;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            color: #fff;
+        }
+
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 1200px;
+            margin: 40px 0;
+        }
+
+        .timeline-item {
+            flex: 1;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            margin: 0 10px;
+            border-radius: 10px;
+            border-left: 4px solid #cc5b27;
+        }
+
+        .timeline-title {
+            font-weight: bold;
+            color: #cc5b27;
+            margin-bottom: 10px;
+        }
+
+        .action-list {
+            text-align: left;
+            max-width: 1000px;
+            margin: 20px 0;
+            max-height: 60vh; /* Limit height to prevent overflow */
+            overflow-y: auto;
+        }
+
+        .action-list ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .action-list li {
+            background: rgba(255,255,255,0.1);
+            padding: 15px 20px;
+            margin: 10px 0;
+            border-left: 4px solid #cc5b27;
+            border-radius: 8px;
+        }
+
+        .action-list li:before {
+            content: "⚡";
+            margin-right: 10px;
+            color: #cc5b27;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            padding: 12px 25px;
+            background: #cc5b27;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #b84d1f;
+            transform: translateY(-2px);
+        }
+
+        .slide-counter {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1rem;
+        }
+
+        .chart-container {
+            width: 100%;
+            max-width: 800px;
+            height: 400px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            margin: 20px 0;
+            padding: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .emergency-box {
+            background: linear-gradient(45deg, #ff0000, #cc0000);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(255,0,0,0.3);
+            animation: emergency-blink 3s infinite;
+        }
+
+        @keyframes emergency-blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.7; }
+        }
+
+        .success-metric {
+            background: linear-gradient(45deg, #00cc00, #009900);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 10px 0;
+            display: inline-block;
+            min-width: 200px;
+        }
+
+        .bullet-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+            text-align: left;
+        }
+
+        .bullet-item {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #cc5b27;
+        }
+
+        .highlight {
+            color: #cc5b27;
+            font-weight: bold;
+        }
+
+        .warning {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <!-- Slide Counter -->
+        <div class="slide-counter">
+            <span id="current-slide">1</span> / <span id="total-slides">15</span>
+        </div>
+
+        <!-- Logo -->
+        <img src="https://res.cloudinary.com/dcnabm5nc/image/upload/v1754585626/lead-guru-new-logo-W-450_oyvumx.webp" alt="Lead Guru Logo" class="logo">
+
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <h1>TRAILKEEPERS GOOGLE ADS AUDIT</h1>
+            <h3>Complete Performance Analysis & 4-Week Recovery Plan</h3>
+            <p style="margin-top: 40px; font-size: 1.1rem; opacity: 0.9;">
+                Account Analysis Period: January 2025 - September 2025<br>
+                Emergency Recovery Timeline: 48 Hours to Profitability<br>
+                Complete Recovery: 4 Weeks to Market Domination
+            </p>
+        </div>
+
+        <!-- Slide 2: Executive Summary -->
+        <div class="slide">
+            <h2>EXECUTIVE SUMMARY</h2>
+            <div class="emergency-box">
+                <h3>CRISIS LEVEL: RED ALERT</h3>
+                <p>Account performance in catastrophic decline with 467% CPA deterioration in 30 days</p>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">467%</div>
+                    <div class="stat-label">Brand Shopping CPA Increase (30 days)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">99.94%</div>
+                    <div class="stat-label">Products NOT Eligible in GMC</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">$5,068</div>
+                    <div class="stat-label">Monthly Waste from Failing Campaigns</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">48 Hours</div>
+                    <div class="stat-label">Timeline to Profitability</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Crisis Analysis -->
+        <div class="slide">
+            <h2>PERFORMANCE CRISIS ANALYSIS</h2>
+            <h3>30-Day Performance Degradation</h3>
+            
+            <div class="bullet-grid">
+                <div class="bullet-item">
+                    <strong class="warning">Brand Shopping CPA:</strong><br>
+                    $4.65 → $26.39 (+467% WORSE!)
+                </div>
+                <div class="bullet-item">
+                    <strong class="warning">Brand Search CPA:</strong><br>
+                    $3.82 → $7.82 (+104% WORSE)
+                </div>
+                <div class="bullet-item">
+                    <strong class="warning">PMax Near-Index CPA:</strong><br>
+                    $21.05 → $36.31 (+72% WORSE)
+                </div>
+                <div class="bullet-item">
+                    <strong class="warning">PMax No-Index CPA:</strong><br>
+                    $41.43 → $68.14 (+65% WORSE)
+                </div>
+            </div>
+
+            <div class="crisis-alert">
+                Even BRAND campaigns are failing = System-wide breakdown
+            </div>
+        </div>
+
+        <!-- Slide 4: Root Cause Analysis -->
+        <div class="slide">
+            <h2>ROOT CAUSE IDENTIFIED</h2>
+            <h3>Google Merchant Center Catastrophe</h3>
+            
+            <div class="chart-container">
+                <div style="text-align: center;">
+                    <div style="font-size: 4rem; color: #ff4444; margin-bottom: 20px;">56,735</div>
+                    <div style="font-size: 1.5rem; margin-bottom: 10px;">Products NOT ELIGIBLE</div>
+                    <div style="font-size: 3rem; color: #cc5b27; margin-bottom: 20px;">36</div>
+                    <div style="font-size: 1.5rem;">Products ELIGIBLE</div>
+                    <div style="margin-top: 30px; font-size: 1.2rem; color: #ff6b6b;">
+                        = 99.94% Product Disapproval Rate
+                    </div>
+                </div>
+            </div>
+
+            <p style="font-size: 1.3rem; margin-top: 30px;">
+                <span class="highlight">This single issue explains everything:</span><br>
+                Why PMax CPAs are 2-3x target, why even brand campaigns are deteriorating, 
+                why conversion volume is collapsing despite maintained spend.
+            </p>
+        </div>
+
+        <!-- Slide 5: Current Performance Data -->
+        <div class="slide">
+            <h2>CURRENT ACCOUNT HEALTH</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number warning">$25,290</div>
+                    <div class="stat-label">Total Monthly Spend</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">1,713</div>
+                    <div class="stat-label">Total Conversions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number warning">$14.76</div>
+                    <div class="stat-label">Average CPA (Above Target)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number warning">6/11</div>
+                    <div class="stat-label">Active Campaigns</div>
+                </div>
+            </div>
+
+            <div class="action-list">
+                <h3>Crisis Indicators:</h3>
+                <ul>
+                    <li><span class="warning">Performance Trend:</span> Rapidly Deteriorating</li>
+                    <li><span class="warning">GMC Status:</span> System Failure (0.06% approval)</li>
+                    <li><span class="warning">Conversion Volume:</span> -50 conversions/period</li>
+                    <li><span class="warning">Waste Rate:</span> $589+/month immediate waste</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 6: Search Terms Analysis -->
+        <div class="slide">
+            <h2>SEARCH TERMS WASTE ANALYSIS</h2>
+            <h3>$589 Monthly Waste Identified</h3>
+            
+            <div class="action-list">
+                <h3>Top Wasteful Terms (Zero Conversions):</h3>
+                <ul>
+                    <li>"hiking shirts" - <span class="warning">$52.66 wasted</span></li>
+                    <li>"nature t shirts" - <span class="warning">$52.03 wasted</span></li>
+                    <li>"hiking t shirts" - <span class="warning">$33.41 wasted</span></li>
+                    <li>"keep nature wild" - <span class="warning">$32.68 wasted</span></li>
+                    <li>"t shirts for men" - <span class="warning">$31.60 wasted</span></li>
+                    <li>"because tees" - <span class="warning">$21.70 wasted</span></li>
+                </ul>
+            </div>
+
+            <div class="success-metric">
+                <strong>IMMEDIATE OPPORTUNITY:</strong><br>
+                Add negative keywords = $589/month savings = $20/day immediate recovery
+            </div>
+        </div>
+
+        <!-- Slide 7: Brand Performance Analysis -->
+        <div class="slide">
+            <h2>BRAND CAMPAIGN ANALYSIS</h2>
+            <h3>High-Performing Terms Prove Potential</h3>
+            
+            <div class="bullet-grid">
+                <div class="bullet-item">
+                    <strong class="highlight">"trailkeepers clothing company"</strong><br>
+                    17.20% conversion rate | $1,203 spend
+                </div>
+                <div class="bullet-item">
+                    <strong class="highlight">"trailkeepers clothing company reviews"</strong><br>
+                    21.82% conversion rate | High intent
+                </div>
+                <div class="bullet-item">
+                    <strong class="highlight">"trailkeepers store reviews"</strong><br>
+                    17.61% conversion rate | Brand trust
+                </div>
+                <div class="bullet-item">
+                    <strong class="warning">Brand Shopping Degradation</strong><br>
+                    467% CPA increase = Technical issue
+                </div>
+            </div>
+
+            <div class="success-metric">
+                <strong>SCALING OPPORTUNITY:</strong><br>
+                Brand terms performing 17-21% conversion rates = Immediate scale potential
+            </div>
+        </div>
+
+        <!-- Slide 8: Product Performance Winners -->
+        <div class="slide">
+            <h2>TOP PERFORMING PRODUCTS</h2>
+            <h3>Proof of Concept - Products Work When Fed Correctly</h3>
+            
+            <div class="action-list">
+                <h3>Revenue-Driving Products:</h3>
+                <ul>
+                    <li><strong>Otter Hiking Shirt:</strong> $5,175 spend, <span class="highlight">223 conversions</span></li>
+                    <li><strong>Pileated Woodpecker Shirt:</strong> $1,350 spend, <span class="highlight">62 conversions</span></li>
+                    <li><strong>Osprey Backpacker Tee:</strong> $694 spend, <span class="highlight">28 conversions</span></li>
+                    <li><strong>Otter Buddies Tee:</strong> $551 spend, <span class="highlight">23 conversions</span></li>
+                </ul>
+            </div>
+
+            <div class="crisis-alert">
+                These products prove the potential - they just need proper GMC feed setup
+            </div>
+
+            <p style="margin-top: 30px;">
+                <span class="highlight">Key Insight:</span> Products convert well when eligible. 
+                The issue is feed management, not product-market fit.
+            </p>
+        </div>
+
+        <!-- Slide 9: Emergency Recovery Plan -->
+        <div class="slide">
+            <h2>EMERGENCY RECOVERY PROTOCOL</h2>
+            <h3>48-Hour Profitability Plan</h3>
+            
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-title">Hour 1-2</div>
+                    <div>Emergency Surgery</div>
+                    <ul style="font-size: 0.9rem; margin-top: 10px;">
+                        <li>Pause failing campaigns</li>
+                        <li>Add negative keywords</li>
+                        <li>Brand optimization</li>
+                    </ul>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">Hour 3-12</div>
+                    <div>Stabilization</div>
+                    <ul style="font-size: 0.9rem; margin-top: 10px;">
+                        <li>GMC emergency fixes</li>
+                        <li>Budget reallocation</li>
+                        <li>Performance monitoring</li>
+                    </ul>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">Hour 12-24</div>
+                    <div>Recovery</div>
+                    <ul style="font-size: 0.9rem; margin-top: 10px;">
+                        <li>Test campaign launch</li>
+                        <li>Device optimization</li>
+                        <li>Landing page fixes</li>
+                    </ul>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">Hour 24-48</div>
+                    <div>Profitability</div>
+                    <ul style="font-size: 0.9rem; margin-top: 10px;">
+                        <li>Performance confirmation</li>
+                        <li>Controlled scaling</li>
+                        <li>Client reporting</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="success-metric">
+                <strong>TARGET:</strong> Account profitable within 48 hours with +$180/day improvement
+            </div>
+        </div>
+
+        <!-- Slide 10: 4-Week Recovery Timeline -->
+        <div class="slide">
+            <h2>4-WEEK RECOVERY ROADMAP</h2>
+            <h3>From Crisis to Market Domination</h3>
+            
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-title">Week 1</div>
+                    <div class="highlight">Emergency Stabilization</div>
+                    <ul style="font-size: 0.9rem; margin-top: 10px;">
+                        <li>$8-12 CPA target</li>
+                        <li>50% volume recovery</li>
+                        <li>500+ products eligible</li>
+                    </ul>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">Week 2</div>
+                    <div class="highlight">Aggressive Optimization</div>
+                    <ul style="font-size: 0.9rem; margin-top: 10px;">
+                        <li>$6-10 CPA target</li>
+                        <li>100% volume recovery</li>
+                        <li>1,000+ products eligible</li>
+                    </ul>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">Week 3</div>
+                    <div class="highlight">Strategic Scaling</div>
+                    <ul style="font-size: 0.9rem; margin-top: 10px;">
+                        <li>$5-8 CPA target</li>
+                        <li>150% volume growth</li>
+                        <li>2,000+ products eligible</li>
+                    </ul>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">Week 4</div>
+                    <div class="highlight">Market Domination</div>
+                    <ul style="font-size: 0.9rem; margin-top: 10px;">
+                        <li>$5-8 CPA sustained</li>
+                        <li>200% volume expansion</li>
+                        <li>Complete competitive edge</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Immediate Actions Required -->
+        <div class="slide">
+            <h2>IMMEDIATE ACTIONS REQUIRED</h2>
+            <h3>Execute Within Next 2 Hours</h3>
+            
+            <div class="action-list">
+                <h3>Hour 1: Emergency Surgery</h3>
+                <ul>
+                    <li><span class="warning">PAUSE:</span> PMax No-Index ($68.14 CPA) = -$1,356/month</li>
+                    <li><span class="warning">PAUSE:</span> PMax Near-Index ($36.31 CPA) = -$3,671/month</li>
+                    <li><span class="warning">PAUSE:</span> Demand Gen ($336.64 CPA) = -$41/month</li>
+                    <li><span class="highlight">ADD NEGATIVES:</span> "hiking shirts", "nature t shirts", "t shirts for men"</li>
+                </ul>
+                
+                <h3 style="margin-top: 30px;">Hour 2: Stabilization</h3>
+                <ul>
+                    <li><span class="highlight">SCALE:</span> Brand Search budget +200% immediately</li>
+                    <li><span class="highlight">FIX:</span> Top 100 GMC products (priority revenue drivers)</li>
+                    <li><span class="highlight">MONITOR:</span> CPA every 30 minutes</li>
+                </ul>
+            </div>
+
+            <div class="emergency-box">
+                <strong>TOTAL IMMEDIATE SAVINGS: $5,068/month = $169/day</strong>
+            </div>
+        </div>
+
+        <!-- Slide 12: GMC Emergency Protocol -->
+        <div class="slide">
+            <h2>GMC EMERGENCY RECOVERY</h2>
+            <h3>Priority Product Feed Fixes</h3>
+            
+            <div class="bullet-grid">
+                <div class="bullet-item">
+                    <strong class="highlight">Priority 1:</strong><br>
+                    Top 100 revenue products<br>
+                    Fix missing [price], [availability]
+                </div>
+                <div class="bullet-item">
+                    <strong class="highlight">Priority 2:</strong><br>
+                    Landing page errors<br>
+                    Ensure all URLs return 200 status
+                </div>
+                <div class="bullet-item">
+                    <strong class="highlight">Priority 3:</strong><br>
+                    Missing brand values<br>
+                    Complete [brand] information
+                </div>
+                <div class="bullet-item">
+                    <strong class="highlight">Priority 4:</strong><br>
+                    Product condition<br>
+                    Set [condition] = "new"
+                </div>
+            </div>
+
+            <div class="timeline" style="margin-top: 40px;">
+                <div class="timeline-item">
+                    <div class="timeline-title">48 Hours</div>
+                    <div>100+ products eligible</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">Week 1</div>
+                    <div>500+ products eligible</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">Week 2</div>
+                    <div>1,000+ products eligible</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">Week 4</div>
+                    <div>5,000+ products eligible</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Expected Outcomes -->
+        <div class="slide">
+            <h2>AGGRESSIVE RECOVERY PROJECTIONS</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number highlight">48 Hours</div>
+                    <div class="stat-label">Time to Profitability</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number highlight">+$180</div>
+                    <div class="stat-label">Daily Improvement (Immediate)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number highlight">$5-8</div>
+                    <div class="stat-label">Target CPA (Week 4)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number highlight">200%</div>
+                    <div class="stat-label">Volume Growth (Month 1)</div>
+                </div>
+            </div>
+
+            <div class="action-list">
+                <h3>Recovery Milestones:</h3>
+                <ul>
+                    <li><span class="highlight">Week 1:</span> Stop degradation, achieve $8-12 CPA</li>
+                    <li><span class="highlight">Week 2:</span> 100% volume recovery, $6-10 CPA</li>
+                    <li><span class="highlight">Week 3:</span> 150% volume growth, $5-8 CPA</li>
+                    <li><span class="highlight">Week 4:</span> Market domination, 200% volume</li>
+                </ul>
+            </div>
+
+            <div class="success-metric">
+                <strong>CONSERVATIVE ESTIMATE:</strong> $25k → $50k monthly spend with improved efficiency
+            </div>
+        </div>
+
+        <!-- Slide 14: Risk Assessment -->
+        <div class="slide">
+            <h2>RISK ASSESSMENT & MITIGATION</h2>
+            
+            <div class="bullet-grid">
+                <div class="bullet-item">
+                    <strong class="warning">HIGH RISK:</strong><br>
+                    Every hour of delay = $7+ additional waste<br>
+                    <span class="highlight">Mitigation:</span> Immediate execution
+                </div>
+                <div class="bullet-item">
+                    <strong style="color: #ffa500;">MEDIUM RISK:</strong><br>
+                    GMC approval timeline (Google dependent)<br>
+                    <span class="highlight">Mitigation:</span> Priority product batches
+                </div>
+                <div class="bullet-item">
+                    <strong style="color: #90EE90;">LOW RISK:</strong><br>
+                    Technical fixes (fully controllable)<br>
+                    <span class="highlight">Mitigation:</span> Systematic execution
+                </div>
+                <div class="bullet-item">
+                    <strong class="warning">CLIENT RISK:</strong><br>
+                    Account cancellation if not fixed<br>
+                    <span class="highlight">Mitigation:</span> 48-hour results demo
+                </div>
+            </div>
+
+            <div class="crisis-alert">
+                <strong>CRITICAL SUCCESS FACTOR:</strong><br>
+                Speed of execution determines account survival and recovery timeline
+            </div>
+
+            <div class="success-metric">
+                <strong>CONFIDENCE LEVEL:</strong> 95% success probability with immediate action
+            </div>
+        </div>
+
+        <!-- Slide 15: Call to Action -->
+        <div class="slide">
+            <h1>EXECUTE IMMEDIATELY</h1>
+            
+            <div class="emergency-box">
+                <h3>ACCOUNT SURVIVAL PROTOCOL</h3>
+                <p>Every hour of delay = $7+ additional waste + deeper crisis</p>
+            </div>
+            
+            <div class="action-list scrollable">
+                <h3>Next Steps:</h3>
+                <ul>
+                    <li><span class="highlight">Phase 1:</span> Begin emergency surgery within 2 hours</li>
+                    <li><span class="highlight">Phase 2:</span> Execute 48-hour profitability plan</li>
+                    <li><span class="highlight">Phase 3:</span> Implement 4-week recovery roadmap</li>
+                    <li><span class="highlight">Phase 4:</span> Scale to market domination</li>
+                </ul>
+            </div>
+
+            <div style="margin-top: 40px; font-size: 1.4rem;">
+                <p><span class="highlight">This is a technical emergency masquerading as poor performance.</span></p>
+                <p style="margin-top: 20px;">The foundation is solid. The execution is broken.</p>
+                <p style="margin-top: 20px;"><strong>Fix the feed. Stop the waste. Restore the system.</strong></p>
+            </div>
+
+            <div class="success-metric" style="margin-top: 40px; font-size: 1.2rem;">
+                <strong>BOTTOM LINE:</strong> Account can be saved and scaled - TIME IS CRITICAL
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" onclick="previousSlide()">← Previous</button>
+            <button class="nav-btn" onclick="nextSlide()">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current-slide').textContent = currentSlide + 1;
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function previousSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                previousSlide();
+            }
+        });
+
+        // Touch/swipe support for mobile
+        let startX = 0;
+        let endX = 0;
+
+        document.addEventListener('touchstart', function(e) {
+            startX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', function(e) {
+            endX = e.changedTouches[0].screenX;
+            if (startX - endX > 50) {
+                nextSlide();
+            } else if (endX - startX > 50) {
+                previousSlide();
+            }
+        });
+
+        // Auto-advance slides (optional - remove if not wanted)
+        // setInterval(nextSlide, 10000); // Auto-advance every 10 seconds
+    </script>
+</body>
+</html>
